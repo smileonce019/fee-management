@@ -1,608 +1,1401 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Fee Tracker & Receipt</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fee Management System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
     <style>
-        :root { --primary: #8914cc; --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; }
-        body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 20px; }
-        
-        #loginOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); display: flex; justify-content: center; align-items: center; z-index: 2000; }
-        .login-box { background: white; padding: 30px; border-radius: 20px; text-align: center; width: 300px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
-        
-        .container { max-width: 600px; width: 100%; background: var(--card); padding: 30px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 2px solid var(--primary); display: none; }
-        h2 { text-align: center; color: var(--primary); text-transform: uppercase; margin-top: 0; border-bottom: 3px solid var(--primary); padding-bottom: 10px; }
-        
-        .section-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; color: var(--primary); margin: 25px 0 10px 0; border-bottom: 2px solid #f1f5f9; padding-bottom: 5px; }
-        .form-box { background: #fff; padding: 15px; border-radius: 15px; border: 1.5px solid var(--border); margin-bottom: 15px; }
-        
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-size: 0.75rem; font-weight: 700; margin-bottom: 5px; color: #475569; }
-        
-        input, select, textarea { width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; box-sizing: border-box; font-size: 0.9rem; background: #fff; }
-        input:focus { outline: none; border-color: var(--primary); }
-        
-        .conditional-section { display: none; background: #fdf4ff; padding: 15px; border-radius: 12px; border: 1px dashed var(--primary); margin-bottom: 15px; }
-        
-        .btn { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; font-size: 1rem; }
-        .balance-box { background: #f1f5f9; padding: 15px; border-radius: 10px; font-weight: 800; color: #b91c1c; text-align: center; font-size: 1.1rem; border: 2px solid #fee2e2; }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Inter", sans-serif;
+      }
 
-        /* RECEIPT STYLING */
-        #receiptSection { display: none; background: white; padding: 40px; border: 2px dashed #8914cc; color: #000; width: 100%; box-sizing: border-box; }
-        .receipt-header { text-align: center; border-bottom: 2px solid #8914cc; margin-bottom: 20px; padding-bottom: 10px; }
-        .receipt-row { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; font-size: 0.9rem; }
-        .receipt-label { font-weight: bold; text-transform: uppercase; }
-        .stamp { border: 3px solid #16a34a; color: #16a34a; padding: 10px; border-radius: 10px; font-weight: 900; transform: rotate(-15deg); display: inline-block; }
-        
-        @media print {
-            body { background: white; padding: 0; }
-            .container, #loginOverlay, .btn { display: none !important; }
-            #receiptSection { display: block !important; border: none; }
-        }
+      body {
+        min-height: 100vh;
+        background: #f5f3ff;
+        color: #1e1b4b;
+        overflow-x: hidden;
+      }
+
+      /* ── LOGIN ── */
+      #loginPage {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+      }
+
+      .login-box {
+        width: 380px;
+        background: #fff;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(124, 58, 237, 0.12);
+      }
+
+      .login-box h2 {
+        text-align: center;
+        color: #7c3aed;
+        margin-bottom: 28px;
+        font-weight: 700;
+        font-size: 22px;
+      }
+
+      .login-box input {
+        width: 100%;
+        padding: 14px 16px;
+        margin: 10px 0;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        outline: none;
+        color: #1e1b4b;
+        font-size: 14px;
+        transition: 0.3s;
+      }
+
+      .login-box input:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+      }
+
+      .login-box button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+        margin-top: 16px;
+      }
+
+      .login-box button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(124, 58, 237, 0.3);
+      }
+
+      /* ── MAIN APP ── */
+      #mainApp {
+        display: none;
+      }
+
+      header {
+        width: 100%;
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 16px 35px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      }
+
+      header h1 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #7c3aed;
+      }
+
+      .logoutBtn {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #dc2626;
+        padding: 10px 22px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: 500;
+        font-size: 14px;
+        transition: 0.3s;
+      }
+
+      .logoutBtn:hover {
+        background: #fee2e2;
+      }
+
+      .container {
+        width: 94%;
+        max-width: 1100px;
+        margin: auto;
+        padding: 28px 0 50px;
+      }
+
+      /* ── DASHBOARD CARDS ── */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 30px;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 20px 22px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+        border: 1px solid #f0edf6;
+        transition: 0.3s;
+      }
+
+      .card:hover {
+        box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08);
+        border-color: #ddd6fe;
+      }
+
+      .card h3 {
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.3px;
+      }
+
+      .card h2 {
+        margin-top: 8px;
+        font-size: 26px;
+        font-weight: 700;
+        color: #7c3aed;
+      }
+
+      /* ── STEPS PROGRESS ── */
+      .steps-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        margin-bottom: 28px;
+        background: #fff;
+        border-radius: 14px;
+        padding: 18px 30px;
+        border: 1px solid #f0edf6;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      }
+
+      .step {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #9ca3af;
+        transition: 0.4s;
+      }
+
+      .step .circle {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 700;
+        border: 2px solid #d1d5db;
+        color: #9ca3af;
+        background: #fff;
+        transition: 0.4s;
+        flex-shrink: 0;
+      }
+
+      .step.active .circle {
+        border-color: #7c3aed;
+        background: #7c3aed;
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+      }
+
+      .step.active {
+        color: #7c3aed;
+      }
+
+      .step.done .circle {
+        border-color: #7c3aed;
+        background: #7c3aed;
+        color: #fff;
+      }
+
+      .step.done {
+        color: #6d28d9;
+      }
+
+      .step-label {
+        display: none;
+      }
+
+      .step.active .step-label,
+      .step.done .step-label {
+        display: inline;
+      }
+
+      .step-connector {
+        width: 60px;
+        height: 3px;
+        background: #e5e7eb;
+        margin: 0 12px;
+        border-radius: 3px;
+        position: relative;
+        overflow: hidden;
+        transition: 0.4s;
+      }
+
+      .step-connector .fill {
+        height: 100%;
+        background: #7c3aed;
+        border-radius: 3px;
+        transition: width 0.5s ease;
+        width: 0%;
+      }
+
+      .step-connector.done .fill {
+        width: 100%;
+      }
+
+      /* ── SECTIONS ── */
+      .section {
+        background: #fff;
+        border-radius: 18px;
+        padding: 26px 28px;
+        margin-bottom: 24px;
+        border: 1px solid #f0edf6;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid #f3f0ff;
+      }
+
+      .section-header i {
+        font-size: 18px;
+        color: #7c3aed;
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f5f3ff;
+        border-radius: 10px;
+      }
+
+      .section-header h2 {
+        font-size: 17px;
+        font-weight: 600;
+        color: #1e1b4b;
+      }
+
+      .section-body {
+        display: block;
+      }
+
+      .section-body.hidden {
+        display: none;
+      }
+
+      /* ── SEARCH ── */
+      .search-row {
+        display: flex;
+        gap: 10px;
+        align-items: flex-end;
+      }
+
+      .search-row .form-group {
+        flex: 1;
+        margin-bottom: 0;
+      }
+
+      #searchResults {
+        display: none;
+        margin-top: 14px;
+        max-height: 280px;
+        overflow: auto;
+      }
+
+      /* ── FORM ── */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 4px;
+      }
+
+      .form-group label {
+        margin-bottom: 5px;
+        font-size: 13px;
+        font-weight: 500;
+        color: #6b7280;
+      }
+
+      .form-group input,
+      .form-group select {
+        padding: 11px 13px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 10px;
+        outline: none;
+        color: #1e1b4b;
+        font-size: 14px;
+        transition: 0.2s;
+        background: #fff;
+      }
+
+      .form-group input::placeholder {
+        color: #b0aeb8;
+      }
+
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: #a78bfa;
+        box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.12);
+      }
+
+      .form-group select {
+        cursor: pointer;
+        appearance: auto;
+      }
+
+      .form-group input:read-only,
+      .form-group select:disabled {
+        background: #f9fafb;
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* ── STATUS ── */
+      #studentStatus {
+        display: none;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .status-new {
+        background: #fffbeb;
+        color: #b45309;
+        border: 1px solid #fde68a;
+      }
+
+      .status-existing {
+        background: #f0fdf4;
+        color: #15803d;
+        border: 1px solid #bbf7d0;
+      }
+
+      /* ── PAYMENT BOXES (UPI / CHEQUE) ── */
+      .payment-box {
+        background: #faf9ff;
+        border: 1px solid #ede9fe;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-top: 14px;
+      }
+
+      .payment-box h4 {
+        font-size: 13px;
+        font-weight: 600;
+        color: #7c3aed;
+        margin-bottom: 14px;
+      }
+
+      /* ── FEE SUMMARY ── */
+      .fee-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 14px;
+        align-items: center;
+        background: #faf9ff;
+        border: 1px solid #ede9fe;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-top: 16px;
+      }
+
+      .fee-summary .item label {
+        font-size: 12px;
+        color: #6b7280;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        font-weight: 500;
+      }
+
+      .fee-summary .item input {
+        background: transparent;
+        border: none;
+        color: #7c3aed;
+        font-size: 20px;
+        font-weight: 700;
+        padding: 4px 0;
+        width: 100%;
+        outline: none;
+      }
+
+      .fee-summary .actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      /* ── BUTTONS ── */
+      .btn {
+        padding: 11px 22px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: 0.25s;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+      }
+
+      .btn-primary:hover {
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, #059669, #34d399);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.2);
+      }
+
+      .btn-success:hover {
+        box-shadow: 0 8px 24px rgba(5, 150, 105, 0.3);
+      }
+
+      .btn-danger {
+        background: #fef2f2;
+        color: #dc2626;
+        border: 1px solid #fecaca;
+      }
+
+      .btn-danger:hover {
+        background: #fee2e2;
+      }
+
+      .btn-outline {
+        background: #f9fafb;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+      }
+
+      .btn-outline:hover {
+        background: #f3f4f6;
+      }
+
+      .btn-next {
+        background: linear-gradient(135deg, #7c3aed, #a78bfa);
+        color: #fff;
+        padding: 12px 36px;
+        font-size: 15px;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.2);
+      }
+
+      .btn-next:hover {
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.35);
+        transform: translateY(-2px);
+      }
+
+      .btn-prev {
+        background: #f9fafb;
+        color: #4b5563;
+        border: 1px solid #e5e7eb;
+      }
+
+      .btn-prev:hover {
+        background: #f3f4f6;
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+      }
+
+      .nav-row {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #f3f0ff;
+      }
+
+      .nav-row.between {
+        justify-content: space-between;
+      }
+
+      /* ── TABLE ── */
+      .table-wrap {
+        overflow-x: auto;
+        border-radius: 12px;
+        border: 1px solid #f0edf6;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+
+      table thead th {
+        background: #f5f3ff;
+        color: #6d28d9;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 12px;
+        border-bottom: 1px solid #ede9fe;
+      }
+
+      table tbody td {
+        padding: 11px 12px;
+        border-bottom: 1px solid #f3f0ff;
+        color: #374151;
+      }
+
+      table tbody tr:hover td {
+        background: #faf9ff;
+      }
+
+      table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* ── RECEIPT MODAL ── */
+      #receiptModal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(6px);
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        overflow: auto;
+        padding: 20px;
+      }
+
+      #receiptBox {
+        background: #fff;
+        width: 800px;
+        max-width: 95%;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+      }
+
+      #receiptBox .receipt-header {
+        text-align: center;
+        border-bottom: 2px solid #ede9fe;
+        padding-bottom: 18px;
+        margin-bottom: 24px;
+      }
+
+      #receiptBox .receipt-header h2 {
+        color: #7c3aed;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      #receiptBox .receipt-header p {
+        color: #6b7280;
+        margin-top: 4px;
+        font-size: 14px;
+      }
+
+      #receiptBox table {
+        border: none;
+      }
+
+      #receiptBox table td {
+        border: none;
+        padding: 8px 12px;
+        color: #374151;
+        font-size: 14px;
+      }
+
+      #receiptBox table td strong {
+        color: #6b7280;
+        font-weight: 500;
+      }
+
+      .action-bar {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #f3f0ff;
+      }
+
+      .section-divider {
+        margin: 14px 0;
+        border: none;
+        border-top: 1px solid #f3f0ff;
+      }
+
+      @media (max-width: 768px) {
+        .container { width: 96%; padding: 16px 0; }
+        header { padding: 14px 18px; }
+        header h1 { font-size: 17px; }
+        .section { padding: 18px; }
+        .form-grid { grid-template-columns: 1fr; }
+        .search-row { flex-direction: column; }
+        .cards { grid-template-columns: repeat(2, 1fr); }
+        .fee-summary { grid-template-columns: 1fr; }
+        .fee-summary .actions { justify-content: stretch; }
+        .fee-summary .actions .btn { flex: 1; justify-content: center; }
+        .steps-bar { padding: 14px 16px; }
+        .step-connector { width: 30px; }
+        .step-label { display: none !important; }
+        #receiptBox { padding: 22px; }
+      }
     </style>
-</head>
-<body>
+  </head>
 
-    <div id="loginOverlay">
-        <div class="login-box">
-            <h3 style="color: var(--primary)">Admin Access</h3>
-            <input type="text" id="user" placeholder="Username" style="margin-bottom:10px">
-            <input type="password" id="pass" placeholder="Password" style="margin-bottom:20px">
-            <button class="btn" onclick="checkLogin()">Login</button>
-        </div>
+  <body>
+    <!-- LOGIN -->
+    <div id="loginPage">
+      <div class="login-box">
+        <h2><i class="fa-solid fa-user-lock"></i> Institute Login</h2>
+        <input type="text" id="username" placeholder="Username" />
+        <input type="password" id="password" placeholder="Password" />
+        <button onclick="login()">
+          <i class="fa-solid fa-right-to-bracket"></i> Login
+        </button>
+      </div>
     </div>
 
-    <div class="container" id="mainApp">
-        <div id="formContainer">
-            <h2>Fee Tracker (Admin)</h2>
-            <div class="grid" style="margin-bottom:20px;">
-                <div class="balance-box" style="color:#16a34a;">
-                    Today's Collection
-                    <br>
-                    ₹ <span id="todayCollection">0</span>
+    <!-- MAIN APP -->
+    <div id="mainApp">
+      <header>
+        <h1><i class="fa-solid fa-building-columns"></i> Fee Management</h1>
+        <button class="logoutBtn" onclick="logout()">Logout</button>
+      </header>
+
+      <div class="container">
+
+        <!-- DASHBOARD -->
+        <div class="cards">
+          <div class="card">
+            <h3><i class="fa-solid fa-users"></i> Total Students</h3>
+            <h2 id="totalStudents">0</h2>
+          </div>
+          <div class="card">
+            <h3><i class="fa-solid fa-indian-rupee-sign"></i> Today's Collection</h3>
+            <h2 id="todayCollection">&#8377; 0</h2>
+          </div>
+          <div class="card">
+            <h3><i class="fa-solid fa-wallet"></i> Total Collection</h3>
+            <h2 id="totalCollection">&#8377; 0</h2>
+          </div>
+          <div class="card">
+            <h3><i class="fa-solid fa-clock"></i> Pending Fees</h3>
+            <h2 id="pendingFees">&#8377; 0</h2>
+          </div>
+        </div>
+
+        <!-- STEPS PROGRESS -->
+        <div class="steps-bar">
+          <div class="step active" id="step1">
+            <div class="circle">1</div>
+            <span class="step-label">Student Details</span>
+          </div>
+          <div class="step-connector" id="connector1">
+            <div class="fill"></div>
+          </div>
+          <div class="step" id="step2">
+            <div class="circle">2</div>
+            <span class="step-label">Fee Details</span>
+          </div>
+        </div>
+
+        <!-- STEP 1: STUDENT DETAILS -->
+        <div class="section" id="sectionStep1">
+          <div class="section-header">
+            <i class="fa-solid fa-user-graduate"></i>
+            <h2>Student Details</h2>
+          </div>
+
+          <div class="section-body" id="step1Body">
+            <div style="margin-bottom:18px;">
+              <div class="search-row">
+                <div class="form-group">
+                  <label>Search by Code / Name</label>
+                  <input type="text" id="searchStudent" placeholder="Type code or name and press Enter or click Search" />
                 </div>
-                <div class="balance-box" style="color:#dc2626;">
-                    Total Pending
-                    <br>
-                    ₹ <span id="totalPending">0</span>
+                <button class="btn btn-primary" onclick="searchStudent()">
+                  <i class="fa-solid fa-search"></i> Search
+                </button>
+              </div>
+              <div id="searchResults">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Standard</th>
+                        <th>Medium</th>
+                        <th>Acad Year</th>
+                        <th>Total Fees</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody id="searchBody"></tbody>
+                  </table>
                 </div>
+              </div>
             </div>
+
+            <div id="studentStatus"></div>
+            <input type="hidden" id="is_new_student" value="0" />
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Student Code</label>
+                <input type="text" id="student_code" name="student_code" placeholder="Enter Student Code" onblur="fetchStudent()" autocomplete="off" />
+              </div>
+              <div class="form-group">
+                <label>Student Name</label>
+                <input type="text" id="student_name" name="student_name" />
+              </div>
+              <div class="form-group">
+                <label>Standard</label>
+                <select id="std" name="std">
+                  <option value="">Select</option>
+                  <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                  <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+                  <option value="7">7</option><option value="8">8</option><option value="9">9</option>
+                  <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Medium</label>
+                <select id="medium" name="medium">
+                  <option value="">Select</option>
+                  <option value="EM">English Medium</option>
+                  <option value="GM">Gujarati Medium</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Academic Year</label>
+                <input type="text" id="academic_year" name="academic_year" value="2026-27" />
+              </div>
+              <div class="form-group">
+                <label>Total Fees (&#8377;)</label>
+                <input type="number" id="total_fees" name="total_fees" />
+              </div>
+            </div>
+
+            <div class="nav-row">
+              <button class="btn btn-next" onclick="goToStep2()">
+                Next <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: FEE DETAILS -->
+        <div class="section" id="sectionStep2" style="display:none;">
+          <div class="section-header">
+            <i class="fa-solid fa-money-bill-wave"></i>
+            <h2>Fee Details</h2>
+          </div>
+
+          <div class="section-body" id="step2Body">
             <form id="feeForm">
-                <div class="section-title">Search Student</div>
-                <div class="form-box">
-                    <input
-                        type="text"
-                        id="searchStudent"
-                        placeholder="Search by Student Code or Name">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Date</label>
+                  <input type="date" id="date" name="date" required />
                 </div>
-                <div id="studentCard" class="form-box" style="display:none;margin-top:15px;">
-                    <h3 id="cardName" style="color:#8914cc;margin-bottom:10px;"></h3>
-                    <p><b>Student Code :</b> <span id="cardCode"></span></p>
-                    <p><b>Standard :</b> <span id="cardStd"></span></p>
-                    <p><b>Total Fees :</b> ₹ <span id="cardFees"></span></p>
-                    <p style="color:green;">
-                        <b>Total Paid :</b>
-                        ₹ <span id="cardPaid"></span>
-                    </p>
-                    <p style="color:red;">
-                        <b>Balance :</b>
-                        ₹ <span id="cardBalance"></span>
-                    </p>
-                    <button
-                        type="button"
-                        class="btn"
-                        onclick="loadStudent()">
-                        Load Student
-                    </button>
+                <div class="form-group">
+                  <label>Receipt Number</label>
+                  <input type="text" id="receipt_no" name="receipt_no" readonly />
                 </div>
-                <div class="section-title">Identity & Info</div>
-                <div class="form-box">
-                    <div class="grid">
-                        <div class="form-group"><label>Date</label><input type="date" id="date" name="date" required></div>
-                        <div class="form-group"><label>Student Code</label><input type="text" id="student_code" readonly placeholder="Generated Automatically" onblur="fetchStudent()"></div>
-                    </div>
-                    <div id="studentStatus"
-                        style="display:none;
-                                padding:10px;
-                                margin-bottom:15px;
-                                border-radius:8px;
-                                font-weight:bold;
-                                text-align:center;">
-                    </div>
-                    <div class="form-group">
-                        <label>Student Full Name</label>
-                        <input type="text" id="student_name" name="student_name" readonly style="text-transform:uppercase;background:#f3f4f6" placeholder="NAME SURNAME IN CAPITAL LETTERS" >
-                    </div>
-                    <div class="grid">
-                        <div class="form-group">
-                            <label>Standard</label>
-                            <select id="std" name="std" required>
-                                <option value="">Select...</option>
-                                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
-                                <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
-                                <option>11th Commerce</option><option>11th Arts</option>
-                                <option>12th Commerce</option><option>12th Arts</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Medium</label>
-                            <select id="medium" name="medium" required><option value="">Select...</option><option>English</option><option>Gujarati</option></select>
-                        </div>
-                        <div class="form-group">
-                            <label>Academic Year</label>
-                            <input type="text" id="academic_year" name="academic_year"  readonly>
-                        </div>
-                    </div>
+                <div class="form-group">
+                  <label>Amount Paid (&#8377;)</label>
+                  <input type="number" id="amount" name="amount" placeholder="Enter Amount" required />
                 </div>
+                <div class="form-group">
+                  <label>Payment Mode</label>
+                  <select id="payment_mode" name="mode" onchange="changePaymentMode()">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Cheque">Cheque</option>
+                  </select>
+                </div>
+              </div>
 
-                <div class="section-title">Payment Transaction</div>
-                <div class="form-box">
-                    <div class="grid">
-                        <div class="form-group"><label>Amount Received (₹)</label><input type="number" id="amount" name="amount" oninput="calcBalance()" required></div>
-                        <div class="form-group"><label>Mode of Payment</label>
-                            <select id="mode" name="mode" onchange="toggleModes()" required>
-                                <option value="">Select...</option>
-                                <option value="Cash">Cash</option>
-                                <option value="Cheque">Cheque</option>
-                                <option value="UPI">UPI</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div id="chequeSection" class="conditional-section">
-                        <div class="grid">
-                            <div class="form-group"><label>Cheque Number</label><input type="text" id="cheque_no" name="cheque_no"></div>
-                            <div class="form-group"><label>Bank Name</label><input type="text" id="bank_name" name="bank_name"></div>
-                        </div>
-                        <div class="grid">
-                            <div class="form-group"><label>Branch Name</label><input type="text" id="branch_name" name="branch_name"></div>
-                            <div class="form-group"><label>IFSC Code</label><input type="text" id="ifsc_code" name="ifsc_code"></div>
-                        </div>
-                        <div class="form-group"><label>Account Holder Name</label><input type="text" id="acc_holder" name="acc_holder"></div>
-                    </div>
-
-                    <div id="upiSection" class="conditional-section">
-                        <div class="form-group"><label>Transaction ID</label><input type="text" id="trans_id" name="trans_id"></div>
-                        <div class="grid">
-                            <div class="form-group"><label>Person Name</label><input type="text" id="upi_person" name="upi_person"></div>
-                            <div class="form-group"><label>Mobile Number</label><input type="tel" id="upi_mobile" name="upi_mobile"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Who Paid?</label>
-                        <select id="who_paid" name="who_paid" onchange="toggleWhoPaid()" required>
-                            <option value="">Select Relation...</option>
-                            <option>Father</option><option>Mother</option><option>Uncle</option><option>Brother</option><option>Sister</option><option>Self</option><option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div id="otherPaidSection" name="otherPaidSection" class="conditional-section">
-                        <label>Specify Other</label><input type="text" id="other_paid_name" name="other_paid_name">
-                    </div>
+              <div id="upiBox" class="payment-box" style="display:none">
+                <h4><i class="fa-solid fa-mobile-screen"></i> UPI Details</h4>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Transaction ID</label>
+                    <input type="text" id="trans_id" name="trans_id" />
+                  </div>
+                  <div class="form-group">
+                    <label>UPI Account Name</label>
+                    <input type="text" id="upi_person" name="upi_person" />
+                  </div>
                 </div>
+              </div>
 
-                <div class="section-title">Accounting</div>
-                <div class="form-box">
-                    <div class="grid">
-                        <div class="form-group"><label>Total Fees (₹)</label><input type="number" id="total_fees" name="total_fees" oninput="calcBalance()" required></div>
-                        <div class="form-group"><label>Total Credit (Paid)</label><input type="number" id="total_credit" name="total_credit" readonly style="background:#f3f4f6"></div>
-                    </div>
-                    <div class="balance-box" style="color:#0f766e;border-color:#99f6e4;background:#ecfeff;">Total Paid : ₹ <span id="paidDisp">0</span>
-                    </div>
-                    <div class="balance-box">Remaining Balance: ₹ <span id="balanceDisp">0</span></div>
-                    <input type="hidden" id="balance" name="balance">
-                    <input type="hidden" id="total_paid" name="total_paid">
-                    <input type="hidden" id="receipt_no" name="receipt_no">
-                    <input type="hidden" id="is_new_student" name="is_new_student" value="0">
+              <div id="chequeBox" class="payment-box" style="display:none">
+                <h4><i class="fa-solid fa-money-check"></i> Cheque Details</h4>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Cheque Number</label>
+                    <input type="text" id="cheque_no" name="cheque_no" />
+                  </div>
+                  <div class="form-group">
+                    <label>Bank Name</label>
+                    <input type="text" id="bank_name" name="bank_name" />
+                  </div>
                 </div>
-                <div class="section-title">Payment History</div>
-                <div class="form-box">
-                    <table style="width:100%;border-collapse:collapse;text-align:center">
-                        <thead>
-                            <tr style="background:#8914cc;color:white">
-                                <th>Date</th>
-                                <th>Receipt</th>
-                                <th>Amount</th>
-                                <th>Mode</th>
-                            </tr>
-                        </thead>
-                        <tbody id="historyBody">
-                        </tbody>
-                    </table>
+              </div>
+
+              <hr class="section-divider" />
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Who Paid?</label>
+                  <select id="who_paid" name="who_paid" onchange="toggleOtherPerson()">
+                    <option value="Student">Student</option>
+                    <option value="Father">Father</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Guardian">Guardian</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
-                <button type="submit" class="btn" id="submitBtn">Save & Generate Receipt</button>
+                <div class="form-group" id="otherPersonBox" style="display:none">
+                  <label>Enter Name</label>
+                  <input type="text" id="other_paid_name" placeholder="Person Name" />
+                </div>
+                <div class="form-group">
+                  <label>Remarks / Note</label>
+                  <input type="text" id="remarks" name="remarks" placeholder="Optional..." />
+                </div>
+              </div>
+
+              <div class="fee-summary">
+                <div class="item">
+                  <label>Total Paid</label>
+                  <input type="text" id="total_credit" readonly />
+                </div>
+                <div class="item">
+                  <label>Remaining Balance</label>
+                  <input type="text" id="balance" readonly />
+                </div>
+                <div class="actions">
+                  <button type="submit" class="btn btn-primary" id="submitBtn">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Fee
+                  </button>
+                  <button type="button" class="btn btn-outline" onclick="resetFeeForm()">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                  </button>
+                </div>
+              </div>
             </form>
+
+            <hr class="section-divider" />
+
+            <h3 style="font-size:14px;font-weight:600;color:#6b7280;margin-bottom:12px;">
+              <i class="fa-solid fa-clock-rotate-left"></i> Payment History
+            </h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Receipt No</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Paid By</th>
+                    <th>Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody">
+                  <tr>
+                    <td colspan="6" style="text-align:center;color:#9ca3af;padding:30px;">No payment history available.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="nav-row between">
+              <button class="btn btn-prev" onclick="goToStep1()">
+                <i class="fa-solid fa-arrow-left"></i> Back
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div id="receiptSection">
-            <div class="receipt-header">
-                <h1 style="margin:0; color:#8914cc;">FEES RECEIPT</h1>
-                <p>Official Payment Acknowledgment</p>
-            </div>
-            <div class="receipt-row"><span class="receipt-label">Date:</span> <span id="r_date"></span></div>
-            <div class="receipt-row"><span class="receipt-label">Student:</span> <span id="r_name"></span></div>
-            <div class="receipt-row"><span class="receipt-label">Code:</span> <span id="r_code"></span></div>
-            <div class="receipt-row"><span class="receipt-label">Mode:</span> <span id="r_mode"></span></div>
-            <div id="r_payment_details" name="r_payment_details" style="font-size:0.8rem; color:#475569; margin-bottom:10px;"></div>
-            <div style="background: #f8fafc; padding: 10px; margin: 15px 0;">
-                <div class="receipt-row" style="border:none;"><span class="receipt-label">Paid Amount:</span> <span style="font-weight:bold; color:#16a34a;">₹ <span id="r_amount"></span></span></div>
-                <div class="receipt-row" style="border:none; color:#b91c1c;"><span class="receipt-label">Balance:</span> <span>₹ <span id="r_balance"></span></span></div>
-            </div>
-            <div class="stamp">PAID</div>
-            <button class="btn" onclick="window.print()">Print Receipt</button>
-            <button class="btn" onclick="location.reload()" style="background:#64748b;">New Entry</button>
+      </div><!-- /container -->
+    </div><!-- /mainApp -->
+
+    <!-- RECEIPT MODAL -->
+    <div id="receiptModal">
+      <div id="receiptBox">
+        <div class="receipt-header">
+          <h2>Institute Fee Receipt</h2>
+          <p>Fee Management System</p>
         </div>
+        <table>
+          <tr>
+            <td><strong>Receipt No</strong></td>
+            <td id="r_receipt"></td>
+            <td><strong>Date</strong></td>
+            <td id="r_date"></td>
+          </tr>
+          <tr>
+            <td><strong>Student Code</strong></td>
+            <td id="r_code"></td>
+            <td><strong>Name</strong></td>
+            <td id="r_name"></td>
+          </tr>
+          <tr>
+            <td><strong>Payment Mode</strong></td>
+            <td id="r_payment_mode"></td>
+            <td><strong>Amount</strong></td>
+            <td>&#8377; <span id="r_amount"></span></td>
+          </tr>
+          <tr>
+            <td><strong>Balance</strong></td>
+            <td>&#8377; <span id="r_balance"></span></td>
+            <td><strong>Payment Details</strong></td>
+            <td id="r_payment_details"></td>
+          </tr>
+          <tr>
+            <td><strong>Paid By</strong></td>
+            <td id="r_who_paid"></td>
+            <td><strong>Remarks</strong></td>
+            <td id="r_remarks"></td>
+          </tr>
+        </table>
+        <div class="action-bar">
+          <button class="btn btn-success" onclick="printReceipt()">
+            <i class="fa-solid fa-print"></i> Print
+          </button>
+          <button class="btn btn-primary" onclick="downloadPDF()">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+          </button>
+          <button class="btn btn-danger" onclick="closeReceipt()">
+            <i class="fa-solid fa-xmark"></i> Close
+          </button>
+        </div>
+      </div>
     </div>
 
     <script>
-        const scriptURL = 'https://script.google.com/macros/s/AKfycbzYTT3s1dzfRovkGZacc2kzsCLuyHxDeHuODwn83JRgOebPKyr1ARyl4tRcOTeEmmscJg/exec';
-        let selectedStudent = null;
-        let newStudentAlertShown = false;
-        document.getElementById('date').valueAsDate = new Date();
-        let receiptDetails = "";
-        function getAcademicYear(){
-            const today = new Date();
-            let year = today.getFullYear();
-            if(today.getMonth() >= 5){
-                return year + "-" + String(year + 1).slice(2);
-            }else{
-                return (year - 1) + "-" + String(year).slice(2);
-            }
+      const scriptURL =
+        "https://script.google.com/macros/s/AKfycbzYTT3s1dzfRovkGZacc2kzsCLuyHxDeHuODwn83JRgOebPKyr1ARyl4tRcOTeEmmscJg/exec";
+
+      let receiptDetails = "";
+      let receiptNumber = "";
+      let searchTimer = null;
+
+      window.onload = function () {
+        document.getElementById("date").value = new Date().toISOString().split("T")[0];
+        generateReceiptNumber();
+        setAcademicYear();
+        changePaymentMode();
+        toggleOtherPerson();
+        updateDashboard();
+      };
+
+      /* ── STEP NAVIGATION ── */
+      function goToStep2() {
+        const code = document.getElementById("student_code").value.trim();
+        const name = document.getElementById("student_name").value.trim();
+        if (!code || !name) {
+          alert("Please enter Student Code and Name first.");
+          return;
         }
+        document.getElementById("sectionStep1").style.display = "none";
+        document.getElementById("sectionStep2").style.display = "block";
 
-        document.getElementById("academic_year").value = getAcademicYear();
+        document.getElementById("step1").className = "step done";
+        document.getElementById("connector1").className = "step-connector done";
+        document.getElementById("step2").className = "step active";
+      }
 
-        function initializeSearch(){
-            let searchTimer;
-            const searchBox = document.getElementById("searchStudent");
-            if(!searchBox) return;
-            searchBox.addEventListener("input", function(){
-                console.log("Typing:", this.value);
-                clearTimeout(searchTimer);
-                if(this.value.trim().length < 2){
-                    document.getElementById("studentCard").style.display = "none";
-                    return;
-                }
-                searchTimer = setTimeout(searchStudent,400);
-            });
+      function goToStep1() {
+        document.getElementById("sectionStep2").style.display = "none";
+        document.getElementById("sectionStep1").style.display = "block";
+
+        document.getElementById("step1").className = "step active";
+        document.getElementById("connector1").className = "step-connector";
+        document.getElementById("step2").className = "step";
+      }
+
+      /* ── LOGIN ── */
+      function login() {
+        const user = document.getElementById("username").value.trim();
+        const pass = document.getElementById("password").value.trim();
+        if (user === "admin" && pass === "1234") {
+          document.getElementById("loginPage").style.display = "none";
+          document.getElementById("mainApp").style.display = "block";
+        } else {
+          alert("Invalid Username or Password");
         }
+      }
 
-        function checkLogin() {
-            
-            if(document.getElementById('user').value === "sadhana" && document.getElementById('pass').value === "sadhana2000") {
-                document.getElementById('loginOverlay').style.display = "none";
-                document.getElementById('mainApp').style.display = "block";
-                initializeSearch();
-            } else { alert("Access Denied"); }
-        }
+      function logout() {
+        if (!confirm("Logout from Fee Management System?")) return;
+        document.getElementById("loginPage").style.display = "flex";
+        document.getElementById("mainApp").style.display = "none";
+      }
 
-        function toggleModes() {
-            const m = document.getElementById('mode').value;
-            document.getElementById('chequeSection').style.display = (m === "Cheque") ? "block" : "none";
-            document.getElementById('upiSection').style.display = (m === "UPI") ? "block" : "none";
-        }
+      function generateReceiptNumber() {
+        const now = new Date();
+        receiptNumber =
+          "REC" +
+          now.getFullYear() +
+          String(now.getMonth() + 1).padStart(2, "0") +
+          String(now.getDate()).padStart(2, "0") +
+          String(now.getHours()).padStart(2, "0") +
+          String(now.getMinutes()).padStart(2, "0") +
+          String(now.getSeconds()).padStart(2, "0") +
+          String(now.getMilliseconds()).padStart(3, "0");
+        document.getElementById("receipt_no").value = receiptNumber;
+      }
 
-        function toggleWhoPaid() {
-            document.getElementById('otherPaidSection').style.display = (document.getElementById('who_paid').value === "other") ? "block" : "none";
-        }
+      function setAcademicYear() {
+        const d = new Date();
+        let y = d.getFullYear();
+        let m = d.getMonth() + 1;
+        document.getElementById("academic_year").value =
+          m >= 6 ? y + "-" + String(y + 1).slice(-2) : (y - 1) + "-" + String(y).slice(-2);
+      }
 
-        function calcBalance() {
-            const totalFees = Number(document.getElementById("total_fees").value || 0);
-            const alreadyPaid = Number(document.getElementById("paidDisp").innerText || 0);
-            const todayAmount = Number(document.getElementById("amount").value || 0);
-            const totalPaid = alreadyPaid + todayAmount;
-            const balance = totalFees - totalPaid;
-            document.getElementById("total_credit").value = totalPaid;
-            document.getElementById("balanceDisp").innerText = balance;
-            document.getElementById("balance").value = balance;
-        }
+      function changePaymentMode() {
+        const mode = document.getElementById("payment_mode").value;
+        document.getElementById("upiBox").style.display = "none";
+        document.getElementById("chequeBox").style.display = "none";
+        if (mode === "UPI") document.getElementById("upiBox").style.display = "block";
+        if (mode === "Cheque") document.getElementById("chequeBox").style.display = "block";
+      }
 
-        async function fetchStudent() {
-            console.log("fetchStudent called");
-            const code = document.getElementById("student_code").value.trim();
-            if(code==""){
-                document.getElementById("studentStatus").style.display="none";
-                return;
-            }
-            try {
-                const res = await fetch(`${scriptURL}?action=student&code=${encodeURIComponent(code)}`);
-                const data = await res.json();
-                if (!data.found) {
-                    const status = document.getElementById("studentStatus");
-                    status.style.display = "block";
-                    status.style.background = "#FEF3C7";
-                    status.style.color = "#92400E";
-                    status.style.border = "1px solid #F59E0B";
-                    status.innerHTML = "🆕 New Student - Please fill student details.";
-                    document.getElementById("is_new_student").value = "1";
-                    document.getElementById("student_name").readOnly = false;
-                    document.getElementById("std").disabled = false;
-                    document.getElementById("medium").disabled = false;
-                    document.getElementById("total_fees").readOnly = false;
-                    document.getElementById("paidDisp").innerText = "0";
-                    document.getElementById("balanceDisp").innerText = "0";
-                    document.getElementById("historyBody").innerHTML = "";
-                    document.getElementById("student_name").value = "";
-                    document.getElementById("std").value = "";
-                    document.getElementById("medium").value = "";
-                    document.getElementById("total_fees").value = "";
+      function toggleOtherPerson() {
+        document.getElementById("otherPersonBox").style.display =
+          document.getElementById("who_paid").value === "Other" ? "block" : "none";
+      }
 
-                    document.getElementById("student_name").focus();
-                    return;
-               }
-                document.getElementById("is_new_student").value = "0";
-                const status = document.getElementById("studentStatus");
-                status.style.display = "block";
-                status.style.background = "#DCFCE7";
-                status.style.color = "#166534";
-                status.style.border = "1px solid #22C55E";
-                status.innerHTML = "✅ Existing Student Found";
-                document.getElementById("student_name").value = data.student_name;
-                document.getElementById("std").value = data.standard;
-                document.getElementById("medium").value = data.medium;
-                document.getElementById("total_fees").value = data.total_fees;
-                document.getElementById("academic_year").value = data.academic_year;
-                document.getElementById("paidDisp").innerText = data.total_paid;
-                document.getElementById("total_credit").value = data.total_paid;
-                document.getElementById("balanceDisp").innerText = data.balance;
-                document.getElementById("balance").value = data.balance;
-                document.getElementById("total_paid").value = data.total_paid;
-                document.getElementById("student_name").readOnly = true;
-                document.getElementById("std").disabled = true;
-                document.getElementById("medium").disabled = true;
-                document.getElementById("total_fees").readOnly = true;
-                let rows = "";
-                data.history.forEach(item => {
-                    rows += `
-                    <tr>
-                        <td>${item.date}</td>
-                        <td>${item.receipt}</td>
-                        <td>₹ ${item.amount}</td>
-                        <td>${item.mode}</td>
-                    </tr>
-                    `;
-                });
-                document.getElementById("historyBody").innerHTML = rows;
-            } catch (err) {
-                console.error(err);
-                alert("Unable to connect to server.");
-            }
-        }    
-
-        
-
-        async function searchStudent(){
-            console.log("searchStudent called");
-            const keyword = document.getElementById("searchStudent").value.trim();
-            try{
-                const response = await fetch(
-                    scriptURL +
-                    "?action=search&keyword=" +
-                    encodeURIComponent(keyword)
-                );
-                const data = await response.json();
-                console.log(data);
-                if(data.length===0){
-                    document.getElementById("studentCard").style.display="none";
-                    return;
-                }
-                selectedStudent=data[0];
-                document.getElementById("studentCard").style.display="block";
-                document.getElementById("cardName").innerText=selectedStudent.name;
-                document.getElementById("cardCode").innerText=selectedStudent.code;
-                document.getElementById("cardStd").innerText=selectedStudent.standard;
-                document.getElementById("cardFees").innerText=selectedStudent.totalFees;
-                document.getElementById("cardPaid").innerText=selectedStudent.paid;
-                document.getElementById("cardBalance").innerText=selectedStudent.balance;
-            }
-            catch(err){
-                console.log(err);
-            }
-        }
-
-        function loadStudent(){
-            if(selectedStudent==null) return;
-            document.getElementById("student_code").value =
-            selectedStudent.code;
-            fetchStudent();
-            window.scrollTo({
-                top:0,
-                behavior:"smooth"
-            });
-
-        }
-
-        document.getElementById('feeForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const btn = document.getElementById('submitBtn');
-            btn.disabled = true; btn.innerText = "Saving...";
-
-            const m = document.getElementById('mode').value;
-            let pDetails = "";
-            receiptDetails = pDetails;
-            if(m === "Cheque") pDetails = `Chq No: ${document.getElementById('cheque_no').value} | Bank: ${document.getElementById('bank_name').value}`;
-            if(m === "UPI") pDetails = `Txn ID: ${document.getElementById('trans_id').value} | Name: ${document.getElementById('upi_person').value}`;
-
-            document.getElementById('r_date').innerText = document.getElementById('date').value;
-            document.getElementById('r_name').innerText = document.getElementById('student_name').value.toUpperCase();
-            document.getElementById('r_code').innerText = document.getElementById('student_code').value;
-            document.getElementById('r_mode').innerText = m;
-            document.getElementById('r_payment_details').innerText = pDetails;
-            document.getElementById('r_amount').innerText = document.getElementById('amount').value;
-            document.getElementById('r_balance').innerText = document.getElementById('balanceDisp').innerText;
-
-            const formData = new URLSearchParams(new FormData(this));
-            let who = document.getElementById('who_paid').value;
-            formData.append(
-                "academic_year",
-                document.getElementById("academic_year").value
-            );
-            if(who === "other") who = document.getElementById('other_paid_name').value;
-            formData.append("who_paid_final", who);
-            formData.append("details", pDetails);
-
-            fetch(scriptURL, { method: 'POST', body: formData })
-            .then(() => {
-                document.getElementById("student_name").readOnly = true;
-                document.getElementById("std").disabled = true;
-                document.getElementById("medium").disabled = true;
-                document.getElementById("total_fees").readOnly = true;
-                document.getElementById("is_new_student").value = "0";
-                showReceipt();
-            }).catch((err) => {
-                console.error(err);
-                alert("Error: " + err.message);
-                btn.disabled = false;
-            });
+      /* ── SEARCH ── */
+      document.addEventListener("DOMContentLoaded", function () {
+        const search = document.getElementById("searchStudent");
+        if (!search) return;
+        search.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); searchStudent(); }
         });
+        search.addEventListener("input", function () {
+          clearTimeout(searchTimer);
+          if (this.value.trim().length < 2) {
+            document.getElementById("searchResults").style.display = "none";
+            return;
+          }
+          searchTimer = setTimeout(searchStudent, 500);
+        });
+      });
 
-        function showReceipt(){
-            document.getElementById("rReceipt").innerText=document.getElementById("receipt_no").value;
-            document.getElementById("rDate").innerText=document.getElementById("date").value;
-            document.getElementById("rName").innerText=document.getElementById("student_name").value;
-            document.getElementById("rCode").innerText=document.getElementById("student_code").value;
-            document.getElementById("rStd").innerText=document.getElementById("std").value;
-            document.getElementById("rYear").innerText=document.getElementById("academic_year").value;
-            document.getElementById("rFees").innerText=document.getElementById("total_fees").value;
-            const previousPaid =
-            Number(document.getElementById("paidDisp").innerText) -
-            Number(document.getElementById("amount").value);
-            document.getElementById("rPrev").innerText=previousPaid;
-            document.getElementById("rToday").innerText=document.getElementById("amount").value;
-            document.getElementById("rPaid").innerText=document.getElementById("paidDisp").innerText;
-            document.getElementById("rBalance").innerText=document.getElementById("balanceDisp").innerText;
-            document.getElementById("rMode").innerText=document.getElementById("mode").value;
-            document.getElementById("rDetails").innerText = receiptDetails;
-            document.getElementById("rWho").innerText=document.getElementById("who_paid").value;
-            document.getElementById("receiptModal").style.display="flex";
+      async function searchStudent() {
+        const keyword = document.getElementById("searchStudent").value.trim();
+        if (keyword.length < 2) {
+          document.getElementById("searchResults").style.display = "none";
+          return;
         }
-        function printReceipt(){
-            const printContents=document.getElementById("receiptPrint").innerHTML;
-            const win=window.open("","","width=500,height=700");
-            win.document.write(printContents);
-            win.document.close();
-            win.print();
+        try {
+          const res = await fetch(scriptURL + "?action=search&keyword=" + encodeURIComponent(keyword));
+          const data = await res.json();
+          let html = "";
+          if (data.length === 0) {
+            html = '<tr><td colspan="8" style="text-align:center;color:#9ca3af;padding:24px;">No Student Found</td></tr>';
+          } else {
+            data.forEach(function (s) {
+              var safeCode = s.code.replace(/'/g, "\\'");
+              html += '<tr style="cursor:pointer" onclick="selectStudent(\'' + safeCode + '\')">' +
+                '<td>' + s.code + '</td>' +
+                '<td>' + s.name + '</td>' +
+                '<td>' + s.standard + '</td>' +
+                '<td>' + (s.medium || "-") + '</td>' +
+                '<td>' + (s.academic_year || "-") + '</td>' +
+                '<td>&#8377; ' + s.totalFees + '</td>' +
+                '<td>&#8377; ' + s.paid + '</td>' +
+                '<td>&#8377; ' + s.balance + '</td></tr>';
+            });
+          }
+          document.getElementById("searchBody").innerHTML = html;
+          document.getElementById("searchResults").style.display = "block";
+        } catch (err) {
+          console.error(err);
+          alert("Unable to search students.");
         }
-        function downloadPDF(){
-            const element = document.getElementById("receiptPrint");
-            const student = document.getElementById("student_name").value.replace(/\s+/g,"_");
-            const receipt = document.getElementById("receipt_no").value;
-            const options = {
-                margin: 0.3,
-                filename: receipt + "_" + student + ".pdf",
-                image: {
-                    type: "jpeg",
-                    quality: 1
-                },
-                html2canvas: {
-                    scale: 2
-                },
-                jsPDF: {
-                    unit: "in",
-                    format: "a5",
-                    orientation: "portrait"
-                }
-            };
-            html2pdf()
-                .set(options)
-                .from(element)
-                .save();
+      }
+
+      function selectStudent(code) {
+        document.getElementById("student_code").value = code;
+        document.getElementById("searchResults").style.display = "none";
+        fetchStudent();
+      }
+
+      /* ── FETCH STUDENT ── */
+      async function fetchStudent() {
+        const code = document.getElementById("student_code").value.trim();
+        if (code === "") { document.getElementById("studentStatus").style.display = "none"; return; }
+        try {
+          const res = await fetch(scriptURL + "?action=student&code=" + encodeURIComponent(code));
+          const data = await res.json();
+
+          if (!data.found) {
+            const status = document.getElementById("studentStatus");
+            status.style.display = "block";
+            status.className = "status-new";
+            status.innerHTML = "&#128195; New Student — Please fill details.";
+            document.getElementById("is_new_student").value = "1";
+            document.getElementById("student_name").value = "";
+            document.getElementById("std").value = "";
+            document.getElementById("medium").value = "";
+            document.getElementById("total_fees").value = "";
+            document.getElementById("total_credit").value = "";
+            document.getElementById("balance").value = "";
+            document.getElementById("historyBody").innerHTML =
+              '<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:30px;">No Payment History</td></tr>';
+            document.getElementById("student_name").readOnly = false;
+            document.getElementById("std").disabled = false;
+            document.getElementById("medium").disabled = false;
+            document.getElementById("total_fees").readOnly = false;
+            document.getElementById("academic_year").readOnly = false;
+            document.getElementById("student_name").focus();
+            return;
+          }
+
+          document.getElementById("is_new_student").value = "0";
+          const status = document.getElementById("studentStatus");
+          status.style.display = "block";
+          status.className = "status-existing";
+          status.innerHTML = "&#10004; Existing Student Found";
+          document.getElementById("student_name").value = data.student_name;
+          document.getElementById("std").value = data.standard;
+          document.getElementById("medium").value = data.medium;
+          document.getElementById("total_fees").value = data.total_fees;
+          document.getElementById("academic_year").value = data.academic_year;
+          document.getElementById("total_credit").value = data.total_paid;
+          document.getElementById("balance").value = data.balance;
+          document.getElementById("student_name").readOnly = true;
+          document.getElementById("std").disabled = true;
+          document.getElementById("medium").disabled = true;
+          document.getElementById("total_fees").readOnly = true;
+          document.getElementById("academic_year").readOnly = true;
+
+          let rows = "";
+          if (data.history && data.history.length > 0) {
+            data.history.forEach(function (item) {
+              rows += '<tr><td>' + item.date + '</td><td>' + item.receipt +
+                '</td><td>&#8377; ' + item.amount + '</td><td>' + item.mode +
+                '</td><td>' + (item.who_paid || "-") + '</td><td>' + (item.remarks || "-") + '</td></tr>';
+            });
+          } else {
+            rows = '<tr><td colspan="6" style="text-align:center;color:#9ca3af;padding:30px;">No Payment History</td></tr>';
+          }
+          document.getElementById("historyBody").innerHTML = rows;
+        } catch (err) {
+          console.error(err);
+          alert("Unable to connect to server.");
         }
-        function closeReceipt() {
-            document.getElementById("receiptModal").style.display = "none";
-            document.getElementById("feeForm").reset();
-            document.getElementById("studentStatus").style.display = "none";
-            document.getElementById("historyBody").innerHTML = "";
-            document.getElementById("paidDisp").innerText = "0";
-            document.getElementById("balanceDisp").innerText = "0";
-            document.getElementById("academic_year").value = getAcademicYear();
-            generateReceiptNo();   // if you already have this function
-            document.getElementById("student_code").focus();
+      }
+
+      /* ── SAVE FEE ── */
+      document.getElementById("feeForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+        btn.innerHTML = "Saving...";
+
+        const amount = Number(document.getElementById("amount").value);
+        const totalFees = Number(document.getElementById("total_fees").value);
+        const paid = Number(document.getElementById("total_credit").value);
+        const oldBalance = totalFees - paid;
+
+        if (amount <= 0) { alert("Enter valid amount"); resetBtn(); return; }
+        if (amount > oldBalance) { alert("Amount exceeds remaining balance"); resetBtn(); return; }
+
+        const mode = document.getElementById("payment_mode").value;
+        let paymentDetails = mode;
+        if (mode === "Cheque") {
+          paymentDetails = "Cheque No : " + document.getElementById("cheque_no").value + " | Bank : " + document.getElementById("bank_name").value;
         }
+        if (mode === "UPI") {
+          paymentDetails = "Txn ID : " + document.getElementById("trans_id").value + " | Name : " + document.getElementById("upi_person").value;
+        }
+
+        let whoPaid = document.getElementById("who_paid").value;
+        if (whoPaid === "Other") whoPaid = document.getElementById("other_paid_name").value;
+
+        const code = document.getElementById("student_code").value.trim();
+        const name = document.getElementById("student_name").value.trim();
+        if (!code || !name) { alert("Enter student code and name first"); resetBtn(); return; }
+
+        const formData = new URLSearchParams();
+        formData.append("student_code", code);
+        formData.append("student_name", name);
+        formData.append("std", document.getElementById("std").value.trim());
+        formData.append("medium", document.getElementById("medium").value.trim());
+        formData.append("total_fees", Number(document.getElementById("total_fees").value));
+        formData.append("amount", Number(document.getElementById("amount").value));
+        formData.append("date", document.getElementById("date").value);
+        formData.append("mode", document.getElementById("payment_mode").value);
+        formData.append("details", paymentDetails);
+        formData.append("who_paid", whoPaid);
+        formData.append("remarks", document.getElementById("remarks").value);
+        formData.append("academic_year", document.getElementById("academic_year").value);
+
+        try {
+          const response = await fetch(scriptURL, { method: "POST", body: formData });
+          const result = await response.json();
+          if (!result.success) throw new Error(result.error || "Save failed");
+
+          receiptDetails = paymentDetails;
+          document.getElementById("r_receipt").innerText = result.receipt;
+          document.getElementById("r_date").innerText = document.getElementById("date").value;
+          document.getElementById("r_code").innerText = document.getElementById("student_code").value;
+          document.getElementById("r_name").innerText = document.getElementById("student_name").value;
+          document.getElementById("r_payment_mode").innerText = document.getElementById("payment_mode").value;
+          document.getElementById("r_amount").innerText = document.getElementById("amount").value;
+          document.getElementById("r_balance").innerText = (totalFees - (paid + amount)).toFixed(2);
+          document.getElementById("r_who_paid").innerText = whoPaid;
+          document.getElementById("r_remarks").innerText = document.getElementById("remarks").value;
+          document.getElementById("r_payment_details").innerText = paymentDetails;
+          document.getElementById("receiptModal").style.display = "flex";
+
+          await fetchStudent();
+          await updateDashboard();
+          generateReceiptNumber();
+
+          document.getElementById("amount").value = "";
+          document.getElementById("trans_id").value = "";
+          document.getElementById("upi_person").value = "";
+          document.getElementById("cheque_no").value = "";
+          document.getElementById("bank_name").value = "";
+          document.getElementById("other_paid_name").value = "";
+          document.getElementById("remarks").value = "";
+          document.getElementById("who_paid").value = "Student";
+          document.getElementById("payment_mode").value = "Cash";
+          document.getElementById("upiBox").style.display = "none";
+          document.getElementById("chequeBox").style.display = "none";
+          document.getElementById("otherPersonBox").style.display = "none";
+
+          resetBtn();
+        } catch (err) {
+          console.error(err);
+          alert("Error : " + err.message);
+          resetBtn();
+        }
+
+        function resetBtn() {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Fee';
+        }
+      });
+
+      /* ── RECEIPT ── */
+      function closeReceipt() { document.getElementById("receiptModal").style.display = "none"; }
+
+      function printReceipt() {
+        const content = document.getElementById("receiptBox").innerHTML;
+        const win = window.open("", "", "width=900,height=700");
+        win.document.write(
+          '<html><head><title>Receipt</title><style>' +
+          'body{font-family:Inter,sans-serif;padding:20px;background:#fff;color:#333;}' +
+          'table{width:100%;border-collapse:collapse;}td,th{border:1px solid #ddd;padding:8px;}' +
+          'button{display:none;}.receipt-header h2{color:#7c3aed;}' +
+          '</style></head><main>' + content + '</main></html>'
+        );
+        win.document.close();
+        win.print();
+      }
+
+      function downloadPDF() { window.print(); }
+
+      function resetFeeForm() {
+        document.getElementById("feeForm").reset();
+        generateReceiptNumber();
+        document.getElementById("date").value = new Date().toISOString().split("T")[0];
+        changePaymentMode();
+        toggleOtherPerson();
+      }
+
+      /* ── DASHBOARD ── */
+      async function updateDashboard() {
+        try {
+          const res = await fetch(scriptURL + "?action=dashboard");
+          const data = await res.json();
+          document.getElementById("totalStudents").innerText = data.totalStudents;
+          document.getElementById("todayCollection").innerText = "\u20B9 " + data.todayCollection;
+          document.getElementById("totalCollection").innerText = "\u20B9 " + data.totalCollection;
+          document.getElementById("pendingFees").innerText = "\u20B9 " + data.pendingFees;
+        } catch (err) { console.log(err); }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeReceipt();
+      });
     </script>
-    <div id="receiptModal"
-     style="
-        display:none;
-        position:fixed;
-        inset:0;
-        background:rgba(0,0,0,0.6);
-        justify-content:center;
-        align-items:center;
-        z-index:9999;
-        overflow:auto;
-        padding:20px;
-     ">
-
-    <div id="receiptPrint"
-     style="
-        background:#fff;
-        width:100%;
-        max-width:420px;
-        max-height:90vh;
-        overflow-y:auto;
-        padding:20px;
-        border-radius:12px;
-        box-sizing:border-box;
-        box-shadow:0 5px 20px rgba(0,0,0,.3);
-     ">
-    SADHANA GROUP
-    </h2>
-    <h3 style="text-align:center">
-    PAYMENT RECEIPT
-    </h3>
-    <hr>
-    <p><b>Receipt No :</b> <span id="rReceipt"></span></p>
-    <p><b>Date :</b> <span id="rDate"></span></p>
-    <hr>
-    <p><b>Student :</b> <span id="rName" style="
-      word-break:break-word;
-      overflow-wrap:anywhere;
-      "></span></p>
-    <p><b>Student Code :</b> <span id="rCode"></span></p>
-    <p><b>Standard :</b> <span id="rStd"></span></p>
-    <p><b>Academic Year :</b> <span id="rYear"></span></p>
-    <hr>
-    <p>Total Fees :
-    ₹ <span id="rFees"></span></p>
-    <p>Previous Paid :
-    ₹ <span id="rPrev"></span></p>
-    <p>Today's Payment :
-    ₹ <span id="rToday"></span></p>
-    <p>Total Paid :
-    ₹ <span id="rPaid"></span></p>
-    <p>Balance :
-    ₹ <span id="rBalance"></span></p>
-    <hr>
-    <p>Mode :
-    <span id="rMode"></span></p>
-    <p>Details :
-    <span id="rDetails"
-      style="
-      word-break:break-word;
-      overflow-wrap:anywhere;
-      "></span></p>
-    <p>Paid By :
-    <span id="rWho" style="
-      word-break:break-word;
-      overflow-wrap:anywhere;
-      "></span></p>
-    <hr>
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-    <button type="button" class="btn" onclick="printReceipt()">
-        🖨 Print
-    </button>
-    <button type="button" class="btn" style="background:#2563EB;" onclick="downloadPDF()">
-        📄 PDF
-    </button>
-    <button type="button" class="btn" style="background:#6B7280;" onclick="closeReceipt()">
-        ❌ Close
-    </button>
-
-</div>
-    </div>
-    </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-</body>
+  </body>
 </html>
